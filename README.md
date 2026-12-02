@@ -1,24 +1,38 @@
-# BuildORM — Лабораторна робота №10 (варіант 19, CI/CD)
+# CI/CD Build Tracker (C++20, SQLite ORM, design patterns)
 
-Розвиток проєкту ЛР8 (sqlite_orm + Repository): додано патерни **State**, **Strategy**, **Observer** та додатковий патерн **Facade**.
+A console application that models a CI/CD pipeline: projects, builds and their status history, stored in **SQLite** via **sqlite_orm**. The project focuses on clean architecture and classic design patterns, covered by **GoogleTest** unit tests.
 
-| Патерн | Де | Призначення |
+> Study project (university course in software engineering).
+
+## Design patterns
+
+| Pattern | Where | Purpose |
 |---|---|---|
-| State | `BuildState.h/.cpp` | стани Created → Running → Completed, окремий стан Failed; контроль переходів |
-| Strategy | `DurationStrategy.h/.cpp` | абсолютне / відносне / нормоване відхилення тривалості збірки |
-| Observer | `BuildEvents.h`, `Subscribers.h` | події BuildStarted, BuildFinished; підписники: журнал проєкту, статистика виконання |
-| Facade | `BuildPipelineFacade.h/.cpp` | єдина точка входу; транзакція «статус + історія» |
+| State | `BuildState.h/.cpp` | build lifecycle Created → Running → Completed, plus Failed; validates transitions |
+| Strategy | `DurationStrategy.h/.cpp` | interchangeable ways to measure build-time deviation (absolute / relative / normalized) |
+| Observer | `BuildEvents.h`, `Subscribers.h` | `BuildStarted` / `BuildFinished` events; subscribers: project log, execution statistics |
+| Facade | `BuildPipelineFacade.h/.cpp` | single entry point; status + history saved in one transaction |
+| Repository / DAO | `ProjectRepository`, `BuildDao` | data access separated from business logic |
 
-## Збирання (x64 Developer PowerShell)
+## Tech stack
+
+C++20 · CMake (presets) · vcpkg manifest (`sqlite3`, `sqlite-orm`, `gtest`) · GoogleTest · MSVC
+
+## Build and run (Windows, x64 Developer PowerShell)
 
 ```powershell
-& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64
-cd <папка проєкту>
 cmake --preset default
 cmake --build --preset default
 .\build\BuildORM.exe
 ctest --test-dir build --output-on-failure
-.\build\BuildTests.exe
 ```
 
-`vcpkg` у маніфесті: `sqlite3`, `sqlite-orm`, `gtest` (перший запуск встановлює залежності).
+The first configure installs dependencies through vcpkg.
+
+## Structure
+
+```
+include/   models, interfaces, patterns
+src/       implementations
+tests/     GoogleTest unit tests
+```
